@@ -7,13 +7,14 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.example.apprecordatorios.EstadoRecordatorio
 import com.example.apprecordatorios.Recordatorio
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DetalleRecordatorioScreen(
     recordatorio: Recordatorio?,
+    onEditar: () -> Unit,
+    onEliminar: () -> Unit,
     onVolver: () -> Unit
 ) {
     Scaffold(
@@ -22,10 +23,7 @@ fun DetalleRecordatorioScreen(
                 title = { Text("Detalle del Recordatorio") },
                 navigationIcon = {
                     IconButton(onClick = onVolver) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Volver"
-                        )
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver")
                     }
                 }
             )
@@ -33,8 +31,7 @@ fun DetalleRecordatorioScreen(
     ) { innerPadding ->
         if (recordatorio == null) {
             EstadoListaView(
-                mensajeError = "No se encontró el recordatorio solicitado.",
-                onReintentar = onVolver,
+                mensajeVacio = "Registro no disponible.",
                 modifier = Modifier.padding(innerPadding)
             )
         } else {
@@ -45,52 +42,31 @@ fun DetalleRecordatorioScreen(
                     .padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
-                ) {
+                Card(modifier = Modifier.fillMaxWidth()) {
                     Column(
-                        modifier = Modifier.padding(20.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                        modifier = Modifier.padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Text(
-                            text = recordatorio.titulo,
-                            style = MaterialTheme.typography.headlineSmall
-                        )
+                        Text(recordatorio.titulo, style = MaterialTheme.typography.headlineSmall)
                         HorizontalDivider()
-                        Text(
-                            text = "ID de registro: #${recordatorio.id}",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.secondary
-                        )
-                        Text(
-                            text = "Categoría: ${recordatorio.categoria}",
-                            style = MaterialTheme.typography.bodyLarge
-                        )
-                        Text(
-                            text = "Prioridad: ${recordatorio.prioridad.name}",
-                            style = MaterialTheme.typography.bodyLarge
-                        )
-                        val estadoTexto = when (recordatorio.estado) {
-                            is EstadoRecordatorio.Pendiente -> "Pendiente"
-                            is EstadoRecordatorio.Completado -> "Completado"
-                        }
-                        Text(
-                            text = "Estado actual: $estadoTexto",
-                            style = MaterialTheme.typography.bodyLarge
-                        )
-                        Text(
-                            text = "Descripción: ${recordatorio.descripcion ?: "Sin descripción adicional."}",
-                            style = MaterialTheme.typography.bodyMedium
-                        )
+                        Text("Categoría: ${recordatorio.categoria}")
+                        Text("Prioridad: ${recordatorio.prioridad.name}")
+                        Text("Estado: ${if (recordatorio.completado) "Completado" else "Pendiente"}")
+                        Text("Sincronización: ${recordatorio.syncStatus.name}")
+                        Text("Descripción: ${recordatorio.descripcion ?: "Sin descripción"}")
                     }
                 }
 
-                Button(
-                    onClick = onVolver,
-                    modifier = Modifier.fillMaxWidth()
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    Text("Volver al listado")
+                    Button(onClick = onEditar, modifier = Modifier.weight(1f)) {
+                        Text("Editar")
+                    }
+                    OutlinedButton(onClick = onEliminar, modifier = Modifier.weight(1f)) {
+                        Text("Eliminar")
+                    }
                 }
             }
         }

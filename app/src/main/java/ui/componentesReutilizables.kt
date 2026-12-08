@@ -1,12 +1,13 @@
 package com.example.apprecordatorios.ui
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.example.apprecordatorios.EstadoRecordatorio
 import com.example.apprecordatorios.Prioridad
 import com.example.apprecordatorios.Recordatorio
 
@@ -15,6 +16,8 @@ import com.example.apprecordatorios.Recordatorio
 fun RecordatorioCard(
     recordatorio: Recordatorio,
     onClick: () -> Unit,
+    onToggleCompletado: () -> Unit,
+    onEliminar: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Card(
@@ -22,34 +25,44 @@ fun RecordatorioCard(
         modifier = modifier.fillMaxWidth(),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp)
+        Row(
+            modifier = Modifier.padding(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Text(
-                text = recordatorio.titulo,
-                style = MaterialTheme.typography.titleMedium
+            Checkbox(
+                checked = recordatorio.completado,
+                onCheckedChange = { onToggleCompletado() }
             )
-            Text(
-                text = "Categoría: ${recordatorio.categoria}",
-                style = MaterialTheme.typography.bodyMedium
-            )
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 Text(
-                    text = "Prioridad: ${recordatorio.prioridad.name}",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.primary
+                    text = recordatorio.titulo,
+                    style = MaterialTheme.typography.titleMedium
                 )
-                val textoEstado = when (recordatorio.estado) {
-                    is EstadoRecordatorio.Pendiente -> "Pendiente"
-                    is EstadoRecordatorio.Completado -> "Completado"
+                Text(
+                    text = "Categoría: ${recordatorio.categoria} • Prioridad: ${recordatorio.prioridad.name}",
+                    style = MaterialTheme.typography.bodySmall
+                )
+                val etiquetaSync = when (recordatorio.syncStatus) {
+                    com.example.apprecordatorios.data.local.SyncStatus.SYNCED -> "✓ Sincronizado"
+                    com.example.apprecordatorios.data.local.SyncStatus.PENDING -> "⏳ Pendiente de sincronización"
+                    com.example.apprecordatorios.data.local.SyncStatus.ERROR -> "⚠ Error al sincronizar"
+                    com.example.apprecordatorios.data.local.SyncStatus.PENDING_DELETE -> "Eliminando..."
                 }
                 Text(
-                    text = "Estado: $textoEstado",
-                    style = MaterialTheme.typography.bodySmall
+                    text = etiquetaSync,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.secondary
+                )
+            }
+            IconButton(onClick = onEliminar) {
+                Icon(
+                    imageVector = Icons.Default.Delete,
+                    contentDescription = "Eliminar recordatorio",
+                    tint = MaterialTheme.colorScheme.error
                 )
             }
         }
@@ -112,7 +125,7 @@ fun EstadoListaView(
     }
 }
 
-// 3. Componente controlado para campos de texto del formulario
+// 3. Componente controlled para campos de texto del formulario
 @Composable
 fun CampoTextoControlado(
     valor: String,

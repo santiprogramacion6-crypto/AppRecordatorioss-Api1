@@ -2,57 +2,120 @@ package com.example.apprecordatorios.ui
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.apprecordatorios.Prioridad
 import com.example.apprecordatorios.Recordatorio
-import com.example.apprecordatorios.data.InMemoryRecordatorioRepository
 import com.example.apprecordatorios.data.RecordatorioRepository
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
+import com.example.apprecordatorios.data.SyncOutcome
+import com.example.apprecordatorios.data.preferences.CriterioOrden
+import com.example.apprecordatorios.data.preferences.UserPreferences
+import com.example.apprecordatorios.data.preferences.UserPreferencesRepository
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 
 class ListaRecordatoriosViewModel(
-    private val repository: RecordatorioRepository = InMemoryRecordatorioRepository()
+    private val repository: RecordatorioRepository,
+    private val preferencesRepository: UserPreferencesRepository
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow<ListaRecordatoriosUiState>(ListaRecordatoriosUiState.Cargando)
-    val uiState: StateFlow<ListaRecordatoriosUiState> = _uiState.asStateFlow()
+    private val _userId = MutableStateFlow("")
+    private val _sincronizando = MutableStateFlow(false)
+    private val _mensajeRed = MutableStateFlow<String?>(null)
 
-    // Banderas para probar los estados requeridos en la entrega
-    var simularErrorCarga: Boolean = false
-    var simularListaVacia: Boolean = false
+    val preferenciasFlow: StateFlow<UserPreferences> = preferencesRepository.preferenciasFlow
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5_000),
+            initialValue = UserPreferences()
+        )
 
-    init {
-        cargarRecordatorios()
-    }
-
-    fun cargarRecordatorios() {
-        viewModelScope.launch {
-            _uiState.value = ListaRecordatoriosUiState.Cargando
-            try {
-                val datos = repository.obtenerRecordatorios(
-                    simularError = simularErrorCarga,
-                    simularVacio = simularListaVacia
-                )
-                _uiState.value = if (datos.isEmpty()) {
-                    ListaRecordatoriosUiState.Vacio
-                } else {
-                    ListaRecordatoriosUiState.ConDatos(datos)
-                }
-            } catch (e: Exception) {
-                _uiState.value = ListaRecordatoriosUiState.Error(
-                    e.message ?: "Error desconocido al cargar los recordatorios."
-                )
+    fun setUserId(uid: String) {
+        if (_userId.value != uid) {
+            _userId.value = uid
+            if (uid.isNotBlank()) {
+                sincronizar()
             }
         }
     }
 
-    // Busca un recordatorio específico en el estado actual para la pantalla de detalle
-    fun obtenerRecordatorioPorId(id: Int): Recordatorio? {
-        val estadoActual = _uiState.value
-        return if (estadoActual is ListaRecordatoriosUiState.ConDatos) {
-            estadoActual.recordatorios.find { it.id == id }
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val uiState: StateFlow<ListaRecordatoriosUiState> = combine(
+        _userId.flatMapLatest { uid ->
+            if (uid.isBlank()) flowOf(emptyList()) else repository.observarRecordatorios(uid)
+        },
+        preferenciasFlow,
+        _sincronizando,
+        _mensajeRed
+    ) { lista: List<Recordatorio>, prefs: UserPreferences, sync: Boolean, msgRed: String? ->
+        // 1. Filtrar completados según DataStore
+        val filtrados = if (prefs.mostrarCompletados) {
+            lista
         } else {
-            null
+            lista.filter { !it.completado }
         }
+
+        // 2. Ordenar según DataStore
+        val ordenados = when (prefs.criterioOrden) {
+            CriterioOrden.FECHA_DESC -> filtrados.sortedByDescending { it.fechaCreacion }
+            CriterioOrden.TITULO -> filtrados.sortedBy { it.titulo.lowercase() }
+            CriterioOrden.PRIORIDAD -> filtrados.sortedBy {
+                when (it.prioridad) {
+                    Prioridad.ALTA -> 0
+                    Prioridad.MEDIA -> 1
+                    Prioridad.BAJA -> 2
+                }
+            }
+        }
+
+        ListaRecordatoriosUiState.Contenido(
+            recordatorios = ordenados,
+            preferencias = prefs,
+            sincronizando = sync,
+            mensajeEstadoRed = msgRed
+        )
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5_000),
+        initialValue = ListaRecordatoriosUiState.Cargando
+    )
+
+    fun sincronizar() {
+        val uid = _userId.value
+        if (uid.isBlank() || _sincronizando.value) return
+        viewModelScope.launch {
+            _sincronizando.value = true
+            when (val res = repository.sincronizar(uid)) {
+                is SyncOutcome.Success -> _mensajeRed.value = null
+                is SyncOutcome.OfflineOrError -> _mensajeRed.value = res.message
+            }
+            _sincronizando.value = false
+        }
+    }
+
+    fun alternarCompletado(id: String) {
+        viewModelScope.launch {
+            repository.alternarCompletado(id)
+        }
+    }
+
+    fun eliminarRecordatorio(id: String) {
+        viewModelScope.launch {
+            repository.eliminarRecordatorio(id)
+        }
+    }
+
+    fun observarDetalle(id: String): Flow<Recordatorio?> = repository.observarPorId(id)
+
+    // Acciones de DataStore
+    fun cambiarTemaOscuro(habilitado: Boolean) {
+        viewModelScope.launch { preferencesRepository.actualizarTemaOscuro(habilitado) }
+    }
+
+    fun cambiarMostrarCompletados(mostrar: Boolean) {
+        viewModelScope.launch { preferencesRepository.actualizarMostrarCompletados(mostrar) }
+    }
+
+    fun cambiarCriterioOrden(criterio: CriterioOrden) {
+        viewModelScope.launch { preferencesRepository.actualizarCriterioOrden(criterio) }
     }
 }

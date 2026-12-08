@@ -1,4 +1,5 @@
 package com.example.apprecordatorios
+
 object DataSource {
 
     // Set: Almacena categorías únicas garantizando que no existan duplicados
@@ -14,9 +15,9 @@ object DataSource {
 
     // List: Almacena la lista principal de objetos de tipo recordatorio
     val recordatoriosSimulados: List<Recordatorio> = listOf(
-        Recordatorio(1, "Revisar informe mensual", "Trabajo", Prioridad.ALTA, EstadoRecordatorio.Pendiente, "Entregar antes del viernes"),
-        Recordatorio(2, "Comprar medicamentos", "Salud", Prioridad.MEDIA, EstadoRecordatorio.Pendiente),
-        Recordatorio(3, "Clase de programación mobile", "Estudio", Prioridad.ALTA, EstadoRecordatorio.Completado, "Repasar Jetpack Compose"),
-        Recordatorio(4, "Pagar servicios", "Personal", Prioridad.BAJA, EstadoRecordatorio.Pendiente)
+        Recordatorio(id = "1", userId = "default", titulo = "Revisar informe mensual", categoria = "Trabajo", prioridad = Prioridad.ALTA, completado = false, descripcion = "Entregar antes del viernes"),
+        Recordatorio(id = "2", userId = "default", titulo = "Comprar medicamentos", categoria = "Salud", prioridad = Prioridad.MEDIA, completado = false),
+        Recordatorio(id = "3", userId = "default", titulo = "Clase de programación mobile", categoria = "Estudio", prioridad = Prioridad.ALTA, completado = true, descripcion = "Repasar Jetpack Compose"),
+        Recordatorio(id = "4", userId = "default", titulo = "Pagar servicios", categoria = "Personal", prioridad = Prioridad.BAJA, completado = false)
     )
 }

@@ -14,6 +14,7 @@ import com.example.apprecordatorios.Prioridad
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CrearRecordatorioScreen(
+    userId: String,
     viewModel: CrearRecordatorioViewModel,
     onGuardado: () -> Unit,
     onCancelar: () -> Unit
@@ -101,7 +102,7 @@ fun CrearRecordatorioScreen(
                 }
 
                 Button(
-                    onClick = viewModel::guardarRecordatorio,
+                    onClick = { viewModel.guardarRecordatorio(userId) },
                     enabled = uiState.formularioValido && !uiState.enviando,
                     modifier = Modifier.weight(1f)
                 ) {

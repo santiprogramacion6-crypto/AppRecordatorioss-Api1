@@ -1,21 +1,20 @@
 package com.example.apprecordatorios
-// Uso un enum para las prioridades (valores constantes y fijos)
+
+import com.example.apprecordatorios.data.local.SyncStatus
+import java.util.UUID
+
 enum class Prioridad {
     ALTA, MEDIA, BAJA
 }
 
-// Uso una sealed class (clase sellada) para los estados del recordatorio.
-sealed class EstadoRecordatorio {
-    object Pendiente : EstadoRecordatorio()
-    object Completado : EstadoRecordatorio()
-}
-
-// (clase de datos) inmutable (val) para agrupar los atributos
 data class Recordatorio(
-    val id: Int,
+    val id: String = UUID.randomUUID().toString(),
+    val userId: String = "",
     val titulo: String,
     val categoria: String,
     val prioridad: Prioridad,
-    val estado: EstadoRecordatorio,
-    val descripcion: String? = null // Dato opcional que por defecto es nulo
+    val completado: Boolean = false,
+    val descripcion: String? = null,
+    val fechaCreacion: Long = System.currentTimeMillis(),
+    val syncStatus: SyncStatus = SyncStatus.PENDING
 )

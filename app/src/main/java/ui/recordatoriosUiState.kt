@@ -2,27 +2,30 @@ package com.example.apprecordatorios.ui
 
 import com.example.apprecordatorios.Prioridad
 import com.example.apprecordatorios.Recordatorio
+import com.example.apprecordatorios.data.preferences.UserPreferences
 
-// Estados mutuamente excluyentes para la pantalla de Listado
 sealed interface ListaRecordatoriosUiState {
-    object Cargando : ListaRecordatoriosUiState
-    object Vacio : ListaRecordatoriosUiState
-    data class ConDatos(val recordatorios: List<Recordatorio>) : ListaRecordatoriosUiState
-    data class Error(val mensaje: String) : ListaRecordatoriosUiState
+    data object Cargando : ListaRecordatoriosUiState
+    data class Contenido(
+        val recordatorios: List<Recordatorio>,
+        val preferencias: UserPreferences = UserPreferences(),
+        val sincronizando: Boolean = false,
+        val mensajeEstadoRed: String? = null
+    ) : ListaRecordatoriosUiState
 }
 
-// Estado inmutable para la pantalla de Creación
 data class CrearRecordatorioUiState(
+    val idEdicion: String? = null,
     val titulo: String = "",
     val descripcion: String = "",
     val categoria: String = "Trabajo",
     val prioridad: Prioridad = Prioridad.MEDIA,
+    val completado: Boolean = false,
     val errorTitulo: String? = null,
+    val errorGeneral: String? = null,
     val enviando: Boolean = false,
-    val guardado: Boolean = false,
-    val errorGeneral: String? = null
+    val guardado: Boolean = false
 ) {
-    // Propiedad calculada para habilitar o deshabilitar el botón de guardar
     val formularioValido: Boolean
         get() = titulo.trim().length >= 4 && categoria.isNotBlank()
 }
