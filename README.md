@@ -1,4 +1,4 @@
-# AppRecordatorios 📱📝
+# AppRecordatorios 
 
 **AppRecordatorios** es una aplicación móvil nativa para Android construida con **Kotlin** y **Jetpack Compose**, siguiendo los principios de la arquitectura moderna de Android (**MVVM + Local-First Repository Pattern**).
 
@@ -6,35 +6,35 @@ La aplicación permite a los usuarios registrarse, iniciar sesión y gestionar s
 
 ---
 
-## 🚀 Características Principales
+# Características Principales
 
-- **🔐 Autenticación de Usuarios (Firebase Auth):**
+-  Autenticación de Usuarios (Firebase Auth):
   - Registro e Inicio de Sesión con correo electrónico y contraseña.
   - Mensajes de error amigables en español traducidos desde las excepciones de Firebase.
   - Cierre de sesión seguro con borrado automático de la caché local para prevenir fuga de datos entre usuarios.
 
-- **💾 Arquitectura Local-First (Room + Firestore):**
+-  Arquitectura Local-First (Room + Firestore):
   - **Aislamiento por Usuario:** Todos los datos locales en Room y remotos en Firestore están asociados al `uid` del usuario autenticado (`users/{uid}/reminders/{reminderId}`).
   - **Funcionamiento Sin Conexión:** Los cambios (crear, editar, eliminar) se guardan primero en la base de datos local de Room en estado `PENDING` y se sincronizan en segundo plano al recuperar la conexión.
   - **Identadores Estables:** Evita duplicados en Firestore y Room mediante IDs unificados.
 
-- **🎨 Interfaz de Usuario Moderna (Jetpack Compose & Material 3):**
+-  Interfaz de Usuario Moderna (Jetpack Compose & Material 3):
   - Pantallas adaptativas con soporte para modo Claro / Oscuro.
   - Filtros interactivos por estado (completado/pendiente) y ordenamiento por fecha o prioridad.
   - Indicadores visuales en tiempo real del estado de sincronización (`✓ Sincronizado`, `⏳ Pendiente`).
   - Formulario controlado con validación de entradas.
   - Navegación segura orientada a tipos mediante **Navigation Compose + Kotlin Serialization**.
 
-- **⚙️ Preferencias del Usuario (Preferences DataStore):**
+-  Preferencias del Usuario (Preferences DataStore):
   - Persistencia de opciones de configuración (tema oscuro, visibilidad de completados y criterio de ordenamiento).
 
-- **🔒 Versionado, Firma Segura y Ofuscación:**
+-  Versionado, Firma Segura y Ofuscación:
   - Configuración Release optimizada con **R8 / ProGuard** (`isMinifyEnabled = true`, `isShrinkResources = true`).
   - Firma digital con archivo Keystore (`.jks`) cuyas credenciales se leen desde `local.properties` (sin exponérselas en el control de versiones).
 
 ---
 
-## 🛠️ Tecnologías y Librerías Utilizadas
+# Tecnologías y Librerías Utilizadas
 
 | Categoría | Tecnología / Librería |
 | :--- | :--- |
@@ -50,7 +50,7 @@ La aplicación permite a los usuarios registrarse, iniciar sesión y gestionar s
 
 ---
 
-## 📁 Estructura del Proyecto
+# Estructura del Proyecto
 
 ```text
 com.example.apprecordatorios/
@@ -76,7 +76,7 @@ com.example.apprecordatorios/
 
 ---
 
-## ⚙️ Requisitos para Compilar
+# Requisitos para Compilar
 
 - **Android Studio:** Ladybug / 2024.2.1 o superior.
 - **JDK:** Java 11 o superior.
@@ -87,15 +87,15 @@ com.example.apprecordatorios/
 
 ---
 
-## 📦 Compilación y Ejecución
+# Compilación y Ejecución
 
-### 1. Clonar el repositorio
+# 1. Clonar el repositorio
 ```bash
 git clone https://github.com/santiprogramacion6-crypto/AppRecordatorioss-Api1.git
 cd AppRecordatorios
 ```
 
-### 2. Configurar Firebase
+## 2. Configurar Firebase
 Asegúrate de copiar tu archivo `google-services.json` dentro de la carpeta `app/`:
 ```text
 AppRecordatorios/app/google-services.json
@@ -111,12 +111,12 @@ KEY_ALIAS=tu_alias
 KEY_PASSWORD=tu_password
 ```
 
-### 4. Compilar Debug
+#### 4. Compilar Debug
 ```bash
 ./gradlew assembleDebug
 ```
 
-### 5. Generar Artefactos Release (APK y AAB)
+##### 5. Generar Artefactos Release (APK y AAB)
 ```bash
 ./gradlew assembleRelease   # Genera app-release.apk
 ./gradlew bundleRelease     # Genera app-release.aab
@@ -124,5 +124,5 @@ KEY_PASSWORD=tu_password
 
 ---
 
-## 📜 Licencia
+# Licencia
 Este proyecto es desarrollado con fines educativos y de demostración de arquitectura en Android. Todos los derechos reservados.
